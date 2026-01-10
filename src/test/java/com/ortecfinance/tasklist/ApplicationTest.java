@@ -79,8 +79,8 @@ public final class ApplicationTest {
         execute("check 5");
         execute("check 6");
 
-        execute("deadline 2 25-12-2025");
-        execute("deadline 6 09-01-2026");
+        execute("deadline 2 25-12-2024");
+        execute("deadline 6 09-01-2025");
 
         execute("deadline 8 " + todayDate);
 
@@ -88,13 +88,13 @@ public final class ApplicationTest {
         readLines(
                 "secrets",
                 "    [x] 1: Eat more donuts.",
-                "    [ ] 2: Destroy all humans. - due 25-12-2025",
+                "    [ ] 2: Destroy all humans. - due 25-12-2024",
                 "",
                 "training",
                 "    [x] 3: Four Elements of Simple Design",
                 "    [ ] 4: SOLID",
                 "    [x] 5: Coupling and Cohesion",
-                "    [x] 6: Primitive Obsession - due 09-01-2026",
+                "    [x] 6: Primitive Obsession - due 09-01-2025",
                 "    [ ] 7: Outside-In TDD",
                 "    [ ] 8: Interaction-Driven Design - due " + todayDate,
                 ""
@@ -104,6 +104,28 @@ public final class ApplicationTest {
         readLines(
                 "training",
                 "    [ ] 8: Interaction-Driven Design - due " + todayDate,
+                ""
+        );
+
+        execute("view-by-deadline");
+        readLines(
+                "25-12-2024:",
+                "    secrets:",
+                "      2: Destroy all humans.",
+                "09-01-2025:",
+                "    training:",
+                "      6: Primitive Obsession",
+                todayDate + ":",
+                "    training:",
+                "      8: Interaction-Driven Design",
+                "No deadline:",
+                "    secrets:",
+                "      1: Eat more donuts.",
+                "    training:",
+                "      3: Four Elements of Simple Design",
+                "      4: SOLID",
+                "      5: Coupling and Cohesion",
+                "      7: Outside-In TDD",
                 ""
         );
 

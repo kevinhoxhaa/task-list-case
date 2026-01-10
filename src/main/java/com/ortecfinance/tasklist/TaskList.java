@@ -120,38 +120,44 @@ public final class TaskList implements Runnable {
 
     private void viewByDeadline() {
         // Create a map to hold deadlines and their corresponding tasks.
-        Map<LocalDate, List<Task>> deadlineMap = groupTasksByDeadline();
+        Map<LocalDate, Map<String, List<Task>>> deadlineMap = groupTasksByDeadline();
 
         // Sort the deadlines, placing null deadlines at the end.
         List<LocalDate> sortedDeadlines = sortDeadlines(deadlineMap);
 
-        // Print tasks grouped by deadlines.
+        // Print tasks grouped by deadlines and projects.
         for (LocalDate deadline : sortedDeadlines) {
-            List<Task> tasksForDeadline = deadlineMap.get(deadline);
+            Map<String, List<Task>> tasksForProject = deadlineMap.get(deadline);
             String deadlineStr = (deadline != null) ? deadline.format(formatter) : "No deadline";
             out.println(deadlineStr + ":");
-            for (Task task : tasksForDeadline) {
-                out.printf("    %d: %s%n", task.getId(), task.getDescription());
+            for (Map.Entry<String, List<Task>> projectTask : tasksForProject.entrySet()) {
+                String projectName = projectTask.getKey();
+                List<Task> tasksForDeadline = projectTask.getValue();
+                out.printf("    %s:%n", projectName);
+                for (Task task : tasksForDeadline) {
+                    out.printf("      %d: %s%n", task.getId(), task.getDescription());
+                }
             }
-            out.println();
         }
+        out.println();
     }
 
-    private Map<LocalDate, List<Task>> groupTasksByDeadline() {
+    private Map<LocalDate, Map<String, List<Task>>> groupTasksByDeadline() {
         // Create a map to hold deadlines and their corresponding tasks. Null deadlines are included.
-        Map<LocalDate, List<Task>> deadlineMap = new LinkedHashMap<>();
+        Map<LocalDate, Map<String, List<Task>>> deadlineMap = new LinkedHashMap<>();
         for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
             for (Task task : project.getValue()) {
                 LocalDate deadline = task.getDeadline();
-                deadlineMap.putIfAbsent(deadline, new ArrayList<>());
-                deadlineMap.get(deadline).add(task);
+                deadlineMap.putIfAbsent(deadline, new LinkedHashMap<>());
+                deadlineMap.get(deadline).putIfAbsent(project.getKey(), new ArrayList<>());
+                deadlineMap.get(deadline).get(project.getKey()).add(task);
             }
         }
 
         return deadlineMap;
     }
 
-    private List<LocalDate> sortDeadlines(Map<LocalDate, List<Task>> deadlineMap) {
+    private List<LocalDate> sortDeadlines(Map<LocalDate, Map<String, List<Task>>> deadlineMap) {
         List<LocalDate> sortedDeadlines = new ArrayList<>(deadlineMap.keySet().stream()
                 .filter(date -> date != null)
                 .sorted()
