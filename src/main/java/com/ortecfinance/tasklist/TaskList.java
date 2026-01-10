@@ -60,6 +60,9 @@ public final class TaskList implements Runnable {
             case "show":
                 show();
                 break;
+            case "today":
+                today();
+                break;
             case "add":
                 add(commandRest[1]);
                 break;
@@ -89,6 +92,26 @@ public final class TaskList implements Runnable {
                 task.getDeadline() != null ? " - due " + task.getDeadline().format(formatter) : "");
             }
             out.println();
+        }
+    }
+
+    private void today() {
+        LocalDate today = LocalDate.now();
+        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
+            // Find tasks with deadlines today.
+            List<Task> todaysTasks = project.getValue().stream()
+                    .filter(task -> today.equals(task.getDeadline()))
+                    .toList();
+
+            // If there are tasks with deadlines today, print the project name and respective tasks.
+            if (!todaysTasks.isEmpty()) {
+                out.println(project.getKey());
+                for (Task task : todaysTasks) {
+                    out.printf("    [%c] %d: %s - due %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription(),
+                            task.getDeadline().format(formatter));
+                }
+                out.println();
+            }
         }
     }
 
@@ -172,6 +195,7 @@ public final class TaskList implements Runnable {
     private void help() {
         out.println("Commands:");
         out.println("  show");
+        out.println("  today");
         out.println("  add project <project name>");
         out.println("  add task <project name> <task description>");
         out.println("  deadline <task ID> <deadline in DD-MM-YYYY>");

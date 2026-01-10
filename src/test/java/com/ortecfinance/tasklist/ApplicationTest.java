@@ -3,6 +3,8 @@ package com.ortecfinance.tasklist;
 import org.junit.jupiter.api.*;
 
 import java.io.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 import static java.lang.System.lineSeparator;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -17,6 +19,8 @@ public final class ApplicationTest {
     private final BufferedReader outReader = new BufferedReader(new InputStreamReader(outStream));
 
     private Thread applicationThread;
+
+    private String todayDate = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
     public ApplicationTest() throws IOException {
         BufferedReader in = new BufferedReader(new InputStreamReader(new PipedInputStream(inStream)));
@@ -76,7 +80,9 @@ public final class ApplicationTest {
         execute("check 6");
 
         execute("deadline 2 25-12-2025");
-        execute("deadline 6 10-01-2026");
+        execute("deadline 6 09-01-2026");
+
+        execute("deadline 8 " + todayDate);
 
         execute("show");
         readLines(
@@ -88,9 +94,16 @@ public final class ApplicationTest {
                 "    [x] 3: Four Elements of Simple Design",
                 "    [ ] 4: SOLID",
                 "    [x] 5: Coupling and Cohesion",
-                "    [x] 6: Primitive Obsession - due 10-01-2026",
+                "    [x] 6: Primitive Obsession - due 09-01-2026",
                 "    [ ] 7: Outside-In TDD",
-                "    [ ] 8: Interaction-Driven Design",
+                "    [ ] 8: Interaction-Driven Design - due " + todayDate,
+                ""
+        );
+
+        execute("today");
+        readLines(
+                "training",
+                "    [ ] 8: Interaction-Driven Design - due " + todayDate,
                 ""
         );
 
