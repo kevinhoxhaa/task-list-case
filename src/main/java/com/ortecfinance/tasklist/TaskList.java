@@ -63,6 +63,9 @@ public final class TaskList implements Runnable {
             case "today":
                 today();
                 break;
+            case "view-by-deadline":
+                viewByDeadline();
+                break;
             case "add":
                 add(commandRest[1]);
                 break;
@@ -113,6 +116,54 @@ public final class TaskList implements Runnable {
                 out.println();
             }
         }
+    }
+
+    private void viewByDeadline() {
+        // Create a map to hold deadlines and their corresponding tasks.
+        Map<LocalDate, List<Task>> deadlineMap = groupTasksByDeadline();
+
+        // Sort the deadlines, placing null deadlines at the end.
+        List<LocalDate> sortedDeadlines = sortDeadlines(deadlineMap);
+
+        // Print tasks grouped by deadlines.
+        for (LocalDate deadline : sortedDeadlines) {
+            List<Task> tasksForDeadline = deadlineMap.get(deadline);
+            String deadlineStr = (deadline != null) ? deadline.format(formatter) : "No deadline";
+            out.println(deadlineStr + ":");
+            for (Task task : tasksForDeadline) {
+                out.printf("    %d: %s%n", task.getId(), task.getDescription());
+            }
+            out.println();
+        }
+    }
+
+    private Map<LocalDate, List<Task>> groupTasksByDeadline() {
+        // Create a map to hold deadlines and their corresponding tasks. Null deadlines are included.
+        Map<LocalDate, List<Task>> deadlineMap = new LinkedHashMap<>();
+        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
+            for (Task task : project.getValue()) {
+                LocalDate deadline = task.getDeadline();
+                deadlineMap.putIfAbsent(deadline, new ArrayList<>());
+                deadlineMap.get(deadline).add(task);
+            }
+        }
+
+        return deadlineMap;
+    }
+
+    private List<LocalDate> sortDeadlines(Map<LocalDate, List<Task>> deadlineMap) {
+        List<LocalDate> sortedDeadlines = new ArrayList<>(deadlineMap.keySet().stream()
+                .filter(date -> date != null)
+                .sorted()
+                .toList()
+        );
+        
+        // Add null deadline at the end.
+        if (deadlineMap.containsKey(null)){
+            sortedDeadlines.add(null);
+        }
+
+        return sortedDeadlines;
     }
 
     private void add(String commandLine) {
@@ -196,6 +247,7 @@ public final class TaskList implements Runnable {
         out.println("Commands:");
         out.println("  show");
         out.println("  today");
+        out.println("  view-by-deadline");
         out.println("  add project <project name>");
         out.println("  add task <project name> <task description>");
         out.println("  deadline <task ID> <deadline in DD-MM-YYYY>");
