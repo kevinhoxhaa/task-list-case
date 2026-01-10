@@ -4,6 +4,9 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +20,9 @@ public final class TaskList implements Runnable {
     private final PrintWriter out;
 
     private long lastId = 0;
+
+    // Date formatter for deadlines in the format DD-MM-YYYY.
+    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     public static void startConsole() {
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
@@ -57,6 +63,9 @@ public final class TaskList implements Runnable {
             case "add":
                 add(commandRest[1]);
                 break;
+            case "deadline":
+                deadline(commandRest[1]);
+                break;
             case "check":
                 check(commandRest[1]);
                 break;
@@ -76,7 +85,8 @@ public final class TaskList implements Runnable {
         for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
             out.println(project.getKey());
             for (Task task : project.getValue()) {
-                out.printf("    [%c] %d: %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription());
+                out.printf("    [%c] %d: %s%s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription(),
+                task.getDeadline() != null ? " - due " + task.getDeadline().format(formatter) : "");
             }
             out.println();
         }
@@ -93,6 +103,13 @@ public final class TaskList implements Runnable {
         }
     }
 
+    private void deadline(String commandLine) {
+        String[] subcommandRest = commandLine.split(" ", 2);
+        String idString = subcommandRest[0];
+        String deadlineString = subcommandRest[1];
+        setDeadline(idString, deadlineString);
+    }
+
     private void addProject(String name) {
         tasks.put(name, new ArrayList<Task>());
     }
@@ -105,6 +122,29 @@ public final class TaskList implements Runnable {
             return;
         }
         projectTasks.add(new Task(nextId(), description, false));
+    }
+
+    private void setDeadline(String idString, String deadlineString){
+        int id = Integer.parseInt(idString);
+        LocalDate deadline = parseDeadline(deadlineString);
+        
+        // Find all the tasks with given input ID and set the deadline to each of them.
+        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
+            for (Task task : project.getValue()) {
+                if (task.getId() == id){
+                    task.setDeadline(deadline);
+                }
+            }
+        }
+    }
+
+    private LocalDate parseDeadline(String deadlineString){
+        // Try-Catch Block to parse the String deadline into a LocalDate.
+        try {
+            return LocalDate.parse(deadlineString, formatter);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid date format for the deadline. Make sure to use the 'DD-MM-YYYY' format");
+        }
     }
 
     private void check(String idString) {
@@ -134,6 +174,7 @@ public final class TaskList implements Runnable {
         out.println("  show");
         out.println("  add project <project name>");
         out.println("  add task <project name> <task description>");
+        out.println("  deadline <task ID> <deadline in DD-MM-YYYY>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println();

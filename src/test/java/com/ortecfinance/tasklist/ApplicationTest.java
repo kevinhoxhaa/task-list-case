@@ -75,17 +75,20 @@ public final class ApplicationTest {
         execute("check 5");
         execute("check 6");
 
+        execute("deadline 2 25-12-2025");
+        execute("deadline 6 10-01-2026");
+
         execute("show");
         readLines(
                 "secrets",
                 "    [x] 1: Eat more donuts.",
-                "    [ ] 2: Destroy all humans.",
+                "    [ ] 2: Destroy all humans. - due 25-12-2025",
                 "",
                 "training",
                 "    [x] 3: Four Elements of Simple Design",
                 "    [ ] 4: SOLID",
                 "    [x] 5: Coupling and Cohesion",
-                "    [x] 6: Primitive Obsession",
+                "    [x] 6: Primitive Obsession - due 10-01-2026",
                 "    [ ] 7: Outside-In TDD",
                 "    [ ] 8: Interaction-Driven Design",
                 ""
