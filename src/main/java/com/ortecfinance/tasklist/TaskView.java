@@ -61,11 +61,10 @@ public class TaskView {
      * Display tasks grouped by deadline.
      * @param tasksByDeadline - map of deadlines to maps of project names to lists of tasks
      */
-    public void displayTasksByDeadline(Map<LocalDate, Map<String, List<Task>>> tasksByDeadline) {
-        for (Map.Entry<LocalDate, Map<String, List<Task>>> deadlineEntry : tasksByDeadline.entrySet()) {
-            LocalDate deadline = deadlineEntry.getKey();
-            String deadlineStr = (deadline != null) ? deadline.format(dateFormatter) : "No deadline";
-            out.println(deadlineStr + ":");
+    public void displayTasksByDeadline(Map<String, Map<String, List<Task>>> tasksByDeadline) {
+        for (Map.Entry<String, Map<String, List<Task>>> deadlineEntry : tasksByDeadline.entrySet()) {
+            String deadline = deadlineEntry.getKey();
+            out.println(deadline + ":");
             
             for (Map.Entry<String, List<Task>> projectEntry : deadlineEntry.getValue().entrySet()) {
                 String projectName = projectEntry.getKey();

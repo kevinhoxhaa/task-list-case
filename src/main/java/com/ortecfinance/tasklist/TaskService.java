@@ -1,5 +1,7 @@
 package com.ortecfinance.tasklist;
 
+import org.springframework.stereotype.Service;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -8,6 +10,7 @@ import java.util.*;
 /**
  * Core business logic service for managing tasks and projects.
  */
+@Service
 public class TaskService {
     private final TaskRepository taskRepository;
     private final DateTimeFormatter dateFormatter;
@@ -53,10 +56,12 @@ public class TaskService {
 
     /**
      * Group all tasks by their deadline in chronological order.
-     * @return a map of deadlines to maps of project names to lists of tasks
+     * Includes tasks with no deadline under the key "No Deadline".
+     * @return a map of deadline strings to maps of project names to lists of tasks
      */
-    public Map<LocalDate, Map<String, List<Task>>> groupTasksByDeadline() {
+    public Map<String, Map<String, List<Task>>> groupTasksByDeadline() {
         Map<LocalDate, Map<String, List<Task>>> deadlineMap = new LinkedHashMap<>();
+        Map<String, List<Task>> noDeadlineMap = new LinkedHashMap<>();
         Map<String, Project> allProjects = taskRepository.getAllProjects();
         
         // Group tasks by deadline
@@ -64,26 +69,30 @@ public class TaskService {
             String projectName = entry.getKey();
             for (Task task : entry.getValue().getTasks()) {
                 LocalDate deadline = task.getDeadline();
-                deadlineMap.putIfAbsent(deadline, new LinkedHashMap<>());
-                deadlineMap.get(deadline).putIfAbsent(projectName, new ArrayList<>());
-                deadlineMap.get(deadline).get(projectName).add(task);
+                if (deadline != null) {
+                    deadlineMap.putIfAbsent(deadline, new LinkedHashMap<>());
+                    deadlineMap.get(deadline).putIfAbsent(projectName, new ArrayList<>());
+                    deadlineMap.get(deadline).get(projectName).add(task);
+                } else {
+                    noDeadlineMap.putIfAbsent(projectName, new ArrayList<>());
+                    noDeadlineMap.get(projectName).add(task);
+                }
             }
         }
         
-        // Sort the map by deadline
-        Map<LocalDate, Map<String, List<Task>>> sortedMap = new LinkedHashMap<>();
+        // Sort the map by deadline and convert to String keys
+        Map<String, Map<String, List<Task>>> sortedMap = new LinkedHashMap<>();
         List<LocalDate> sortedDeadlines = deadlineMap.keySet().stream()
-                .filter(date -> date != null)
                 .sorted()
                 .toList();
         
         for (LocalDate deadline : sortedDeadlines) {
-            sortedMap.put(deadline, deadlineMap.get(deadline));
+            sortedMap.put(deadline.format(dateFormatter), deadlineMap.get(deadline));
         }
         
-        // Add null deadline at the end
-        if (deadlineMap.containsKey(null)) {
-            sortedMap.put(null, deadlineMap.get(null));
+        // Add tasks with no deadline at the end
+        if (!noDeadlineMap.isEmpty()) {
+            sortedMap.put("No Deadline", noDeadlineMap);
         }
         
         return sortedMap;

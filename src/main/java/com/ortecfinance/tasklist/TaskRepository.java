@@ -1,10 +1,13 @@
 package com.ortecfinance.tasklist;
 
+import org.springframework.stereotype.Repository;
+
 import java.util.*;
 
 /**
  * Repository for managing projects and tasks.
  */
+@Repository
 public class TaskRepository {
     private final Map<String, Project> projects = new LinkedHashMap<>();
     private long lastId = 0;

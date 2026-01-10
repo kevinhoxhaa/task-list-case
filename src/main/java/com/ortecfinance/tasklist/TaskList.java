@@ -126,7 +126,7 @@ public final class TaskList implements Runnable {
      * Show tasks grouped by deadline and project.
      */
     private void viewByDeadline() {
-        Map<LocalDate, Map<String, List<Task>>> tasksByDeadline = taskService.groupTasksByDeadline();
+        Map<String, Map<String, List<Task>>> tasksByDeadline = taskService.groupTasksByDeadline();
         taskView.displayTasksByDeadline(tasksByDeadline);
     }
 
