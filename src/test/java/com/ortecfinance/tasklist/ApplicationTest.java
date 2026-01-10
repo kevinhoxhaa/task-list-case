@@ -118,7 +118,7 @@ public final class ApplicationTest {
                 todayDate + ":",
                 "    training:",
                 "      8: Interaction-Driven Design",
-                "No deadline:",
+                "No Deadline:",
                 "    secrets:",
                 "      1: Eat more donuts.",
                 "    training:",
