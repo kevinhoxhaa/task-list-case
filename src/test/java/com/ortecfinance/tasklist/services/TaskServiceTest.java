@@ -1,10 +1,14 @@
-package com.ortecfinance.tasklist;
+package com.ortecfinance.tasklist.services;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.ortecfinance.tasklist.domain.Project;
+import com.ortecfinance.tasklist.domain.Task;
+import com.ortecfinance.tasklist.repositories.TaskRepository;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

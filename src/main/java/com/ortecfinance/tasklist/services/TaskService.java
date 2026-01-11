@@ -1,6 +1,10 @@
-package com.ortecfinance.tasklist;
+package com.ortecfinance.tasklist.services;
 
 import org.springframework.stereotype.Service;
+
+import com.ortecfinance.tasklist.domain.Project;
+import com.ortecfinance.tasklist.domain.Task;
+import com.ortecfinance.tasklist.repositories.TaskRepository;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

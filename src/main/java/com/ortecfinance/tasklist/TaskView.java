@@ -5,6 +5,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
+import com.ortecfinance.tasklist.domain.Project;
+import com.ortecfinance.tasklist.domain.Task;
+
 /**
  * Handles formatting and display of task information.
  */

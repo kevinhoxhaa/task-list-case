@@ -1,6 +1,9 @@
-package com.ortecfinance.tasklist;
+package com.ortecfinance.tasklist.repositories;
 
 import org.springframework.stereotype.Repository;
+
+import com.ortecfinance.tasklist.domain.Project;
+import com.ortecfinance.tasklist.domain.Task;
 
 import java.util.*;
 

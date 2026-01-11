@@ -7,6 +7,11 @@ import java.io.PrintWriter;
 import java.util.List;
 import java.util.Map;
 
+import com.ortecfinance.tasklist.domain.Project;
+import com.ortecfinance.tasklist.domain.Task;
+import com.ortecfinance.tasklist.repositories.TaskRepository;
+import com.ortecfinance.tasklist.services.TaskService;
+
 /**
  * Command-line interface for the task list application.
  */

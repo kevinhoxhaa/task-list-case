@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ortecfinance.tasklist.TaskService;
-import com.ortecfinance.tasklist.Project;
-import com.ortecfinance.tasklist.Task;
+import com.ortecfinance.tasklist.domain.Project;
+import com.ortecfinance.tasklist.domain.Task;
+import com.ortecfinance.tasklist.services.TaskService;
 
 import java.util.List;
 import java.util.Map;

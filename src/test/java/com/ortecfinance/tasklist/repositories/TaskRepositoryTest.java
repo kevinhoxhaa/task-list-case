@@ -1,7 +1,10 @@
-package com.ortecfinance.tasklist;
+package com.ortecfinance.tasklist.repositories;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import com.ortecfinance.tasklist.domain.Project;
+import com.ortecfinance.tasklist.domain.Task;
 
 import static org.junit.jupiter.api.Assertions.*;
 
